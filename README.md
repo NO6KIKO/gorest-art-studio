@@ -12,8 +12,8 @@ It is both a Claude skill (see `SKILL.md`) and a set of runnable templates.
 | ![](gallery/notre_dame.jpg) `notre_dame` | ![](gallery/arc_de_triomphe.jpg) `arc_de_triomphe` | ![](gallery/chinatown_gate.jpg) `chinatown_gate` |
 | ![](gallery/forest_train.jpg) `forest_train` | ![](gallery/london_night.jpg) `london_night` | ![](gallery/tapestry_poster.jpg) `tapestry_poster` |
 | ![](gallery/lake_wheel.jpg) `lake_wheel` | ![](gallery/st_pauls_skyline.jpg) `st_pauls_skyline` | ![](gallery/lakeside_hotel.jpg) `lakeside_hotel` |
-| ![](gallery/geneva_aerial.jpg) `geneva_aerial` | ![](gallery/embroidery_lake.jpg) `embroidery_lake` | ![](gallery/swirl_night.jpg) `swirl_night` |
-| ![](gallery/ice_cream_fondue.jpg) `ice_cream_fondue` | ![](gallery/felt_village.jpg) `felt_village` | ![](gallery/crochet_berries_3d.jpg) `crochet_berries_3d` |
+| ![](gallery/geneva_aerial.jpg) `geneva_aerial` | ![](gallery/embroidery_lake.jpg) `embroidery_lake` | ![](gallery/santorini.jpg) `santorini` |
+| ![](gallery/ice_cream_fondue.jpg) `ice_cream_fondue` | ![](gallery/crochet_berries_3d.jpg) `crochet_berries_3d` | |
 
 ## 快速开始 / Quick start
 
@@ -44,7 +44,7 @@ Every template takes `out.png [--size WxH] [--seed N] [--palette NAME]`.
 | `scripts/wool3d.py` | 3D 钩针旋转体（球、水果、花瓶） |
 | `scripts/palettes.py` | 命名色板和一键换色 |
 | `scripts/woolify.py` | 图片转毛线（针脚 / 戳戳绣 / 针织 / 毛毡） |
-| `templates/` | 18 个完整场景，新画从最接近的一个改起 |
+| `templates/` | 17 个完整场景，新画从最接近的一个改起 |
 | `gallery/` | 每个模板的渲染结果，以及配色对比图和一段循环动画 |
 | `extras/yarn-london-3d/` | 可以在浏览器里逛的 3D 毛线小世界（单个 HTML，three.js） |
 

@@ -18,10 +18,11 @@ one, say so once and aim for "charming and clearly yarn", not "photograph".
 | A picture as a knitted jumper chart | `... --mode knit --stitch 18 --colors 8` |
 | A logo or flat art as felt applique | `... --mode felt --colors 8` |
 | New 2D yarn embroidery scene (landscape, flowers, sky) | scene script with `yarn.py`; start from `templates/embroidery_lake.py` |
-| Swirling, brush-stroke-like yarn (night sky, water, hair) | `yarn.stitches` + `flow_field`; start from `templates/swirl_night.py` |
+| Swirling, brush-stroke-like yarn (night sky, water, hair) | `yarn.stitches` + `flow_field`; start from `templates/starry_night.py` |
 | A poster with yarn lettering (title, quote, greeting) on a woven panel | `Y.text()` mask + `mode='contour'`; start from `templates/tapestry_poster.py` |
 | A famous painting rebuilt by hand (not converted from an image) | start from `templates/starry_night.py` |
 | A city or landmark scene (buildings, bridge, lights, reflections) | start from `templates/london_night.py` or `templates/shanghai_dusk.py` |
+| A hillside town of white cubes and domes above the sea | start from `templates/santorini.py` |
 | A single building or monument, front on (temple, arch, cathedral, tower) | start from `templates/temple_of_heaven.py`, `templates/arc_de_triomphe.py` or `templates/notre_dame.py` |
 | A view from above with many small buildings, or a skyline of stacked blocks | start from `templates/geneva_aerial.py` or `templates/st_pauls_skyline.py` |
 | Wheels, rings and spoked structures | start from `templates/lake_wheel.py` |
@@ -29,7 +30,7 @@ one, say so once and aim for "charming and clearly yarn", not "photograph".
 | Food and still life (scoops, fruit, cakes, dishes) | start from `templates/ice_cream_fondue.py`; draw generic items, never a brand's logo or wordmark |
 | Things that follow a winding path (track, road, river, vehicles on it), dense forest | start from `templates/forest_train.py` |
 | 3D crochet objects (fruit, balls, vases, toys' bodies) | `wool3d.py`; start from `templates/crochet_berries_3d.py` |
-| Felt diorama with knitted floor, or an animated loop | `wool.py`; start from `templates/felt_village.py` (`out.mp4 --frames 96`) |
+| Felt diorama with knitted floor, or an animated loop | `wool.py` (`W.felt`, `W.knit`, `W.Scene` with `depth`); for a loop see `templates/london_night.py` (`out.mp4 --frames 144`) |
 
 Layout: `scripts/` is the library (`wool.py`, `yarn.py`, `wool3d.py`, `palettes.py`) plus the `woolify.py` converter;
 `templates/` holds one finished, runnable scene per kind of picture. To make something new, copy the nearest template
@@ -153,7 +154,7 @@ Y.finish(sc.render(), np.random.default_rng(0)).save('out.png')
 
 Sprites are rendered once; `sc.render({'name': (dx, dy)})` only re-composites, so fibres
 do not flicker. Drive offsets with `sin(2*pi*t)` for seamless loops; 12 to 24 fps and
-small hops give a stop-motion feel. See `templates/felt_village.py`.
+small hops give a stop-motion feel. See `frame()` in `templates/london_night.py`; `Scene.merge()` plus `render(rotations=...)` spins a group such as a wheel.
 
 ## Check before delivering
 
