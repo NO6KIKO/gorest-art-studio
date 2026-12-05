@@ -1,4 +1,6 @@
-"""Santorini: blue domes and white walls above a deep blue caldera, as a yarn painting.
+"""Santorini with real depth: domes and drums are true 3D forms (wool3d), houses are boxes with a lit
+front, a bright top and a shaded side, the sea fades towards the horizon, and the camera focuses on
+the big dome so the far island and the near wall go soft.
 
   python templates/santorini.py out.png [--size 1350x1080] [--seed 33] [--palette NAME]
 """
@@ -10,138 +12,161 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
 import wool as W  # noqa: E402
+import wool3d as D  # noqa: E402
 import yarn as Y  # noqa: E402
 
-SKYS = ['#1C3FA8', '#2450BC', '#2E62CC', '#3E78DA', '#5A92E4']
-SEA = ['#1A2C96', '#2136AC', '#152486', '#2844BE', '#1E30A0']
-TURQ = ['#1FA2A6', '#3ABEB6', '#178A94', '#62D0C4']
-DOME = ['#1F56C8', '#2E6ADC', '#184AB0', '#4884E8', '#2560D2']
-WHITE = ['#FFFFFF', '#F6F4EE', '#ECE8DE', '#FBFAF6']
-CREAM = ['#EADFB8', '#F2E8C6', '#DCCFA4', '#F6EED2']
-ROCK = ['#8A5A3E', '#A46A46', '#6E4A3A', '#B8845A', '#7A3E32', '#5E4238']
-FAR = ['#6E5660', '#806468', '#94766E', '#5A4A5C']
-SHADE, OPEN, OPEN2 = '#C9C6C0', '#3A4A7A', '#5A4A44'
+SKYS = ['#1C3FA8', '#2450BC', '#2E62CC', '#4A84DC', '#86B2EA']
+DOME = ['#1F56C8', '#2E6ADC', '#184AB0', '#2560D2']
+TOP, FRONT, SIDE, SIDE2 = ['#FFFFFF', '#FBFAF6'], ['#F3F0E8', '#EAE6DC', '#F8F6F0'], ['#AEB8D2', '#9FAAC8', '#BCC4DA'], ['#8E9ABC', '#9FAAC8']
+CREAM, CREAM_S = ['#EFE4BE', '#F5ECCC', '#E4D8AE'], ['#C2B48C', '#B3A57E']
+ROCK_L, ROCK_D = ['#B8845A', '#A8744C', '#C8966A', '#9A6A46'], ['#6E4A3A', '#5E3E34', '#7A4E3C', '#523430']
+OPEN, OPEN2, PITCH = '#2C3E7A', '#5A4A44', 0.34
+
+
+class Stage(W.Scene):
+    def yarn(self, mask, colors, depth=0.55, shadow=0.42, **kw):
+        self.add(Y.yarn(mask, colors, self.rng, **kw), depth, shadow)
+
+    def stitches(self, mask, colors, field, depth=0.55, shadow=0.42, **kw):
+        self.add(Y.stitches(mask, colors, field, self.rng, **kw), depth, shadow)
 
 
 def build(Wd=1350, Hd=1080, seed=33):
-    sc = Y.Hoop(Wd, Hd, cloth='#2450BC', seed=seed)
+    rng0 = np.random.default_rng(seed)
+    sc = Stage(Wd, Hd, seed=seed, focus=0.56, dof=8.0, bg=W.sky((Wd, Hd), '#1C3FA8', '#5A92E4', rng0))
     S, rng, k = sc.size, sc.rng, Hd / 1080
     P = lambda pts: [(x * k, y * k) for x, y in pts]  # noqa: E731
     B = lambda *b: tuple(v * k for v in b)            # noqa: E731
 
-    # ---- sky with long wind-combed clouds
+    # ---------- far things, slightly out of focus ----------
     fld = Y.flow_field(S, base=-0.22, vortices=[(1000 * k, 60 * k, 260 * k, 0.3)], rng=rng, turbulence=0.35)
-    sc.stitches(W.rect(S, B(-20, -20, 1370, 440)), lambda x, y: SKYS[int(np.clip(y / (430 * k) * 4.4 + rng.normal(0, 0.5), 0, 4))], fld,
-                width=13 * k, length=30 * k, shadow=0, puff=0, edge_wobble=0)
-    for pts, w_ in (([(560, 190), (820, 110), (1100, 70), (1370, 40)], 70), ([(700, 250), (940, 180), (1200, 150)], 40),
-                    ([(880, 60), (1100, 20), (1300, 0)], 34), ([(520, 140), (680, 100)], 24)):
+    sc.stitches(W.rect(S, B(-20, -20, 1370, 430)), lambda x, y: SKYS[int(np.clip(y / (420 * k) * 4.4 + rng.normal(0, 0.5), 0, 4))], fld, 0.3, 0,
+                width=13 * k, length=30 * k, puff=0, edge_wobble=0)
+    for pts, w_ in (([(520, 200), (800, 120), (1100, 80), (1370, 50)], 64), ([(660, 260), (920, 190), (1180, 160)], 38), ([(860, 60), (1100, 22), (1300, 4)], 30)):
         cm = W.ribbon(S, P(pts), np.linspace(w_ * 0.3, w_, 16 * (len(pts) - 1) + 1) * k)
-        sc.stitches(cm, ['#FFFFFF', '#EAF0FA', '#D6E2F6', '#FFFFFF'], fld, width=11 * k, length=30 * k, puff=0.6, shadow=0.12, edge_wobble=2.2,
-                    jitter=0.03)
+        sc.stitches(cm, ['#FFFFFF', '#EAF0FA', '#D6E2F6'], fld, 0.3, 0.1, width=11 * k, length=30 * k, puff=0.6, edge_wobble=2.2, jitter=0.03)
+    far = W.spoly(S, P([(-40, 318), (180, 292), (420, 300), (640, 332), (800, 356), (800, 396), (-40, 396)]))
+    sc.stitches(far, ['#7C7C9E', '#8A86A4', '#9A92A8', '#6E7098'], Y.wave_field(S, 0.05, 0.4, 260 * k, rng), 0.12, 0.2, width=10 * k, length=28 * k, puff=0.5)
 
-    # ---- far rim of the caldera, the sea, the bright shallows and a rock
-    far = W.spoly(S, P([(-40, 300), (200, 276), (420, 292), (620, 326), (780, 352), (780, 396), (300, 392), (160, 372), (-40, 360)]))
-    sc.stitches(far, FAR, Y.wave_field(S, 0.05, 0.4, 260 * k, rng), width=10 * k, length=28 * k, puff=0.6, shadow=0.3)
-    sc.yarn(W.rect(S, B(-20, 356, 820, 1100)), SEA, mode='dir', angle=0.0, width=13 * k, stitch=150 * k, order='random', wave=(14 * k, 380 * k),
-            puff=0, shadow=0.3, edge_wobble=0)
-    sh = W.spoly(S, P([(170, 590), (300, 560), (400, 620), (420, 760), (380, 900), (330, 1000), (300, 860), (320, 720), (250, 660)]))
-    sc.stitches(sh, TURQ, Y.contour_field(sh), width=10 * k, length=26 * k, puff=0.3, shadow=0.15, edge_wobble=1.6)
-    for x, y in ((200, 630), (240, 690), (300, 800), (180, 600)):
-        sc.yarn(W.ellipse(S, B(x - 9, y - 4, x + 9, y + 4)), '#FFFFFF', mode='dir', angle=0, width=4 * k, puff=1.0, shadow=0.2, fuzz=0.3)
-    isl = W.blob(S, 265 * k, 590 * k, 66 * k, 36 * k, rng, 5)
-    sc.add(Y.loops(isl, ['#3A3238', '#4E424A', '#2E282E', '#5E5258'], Y.contour_field(isl), rng, width=9 * k, puff=1.8), 0.5, 0.5)
+    def sea_col(x, y):                                      # pale and hazy at the horizon, deep ink close by
+        t = np.clip((y - 380 * k) / (700 * k), 0, 1) + rng.normal(0, 0.07)
+        ramp = ['#4A70D0', '#3A5CC4', '#2C48B4', '#2238A6', '#1A2C96', '#152486', '#101C74']
+        return ramp[int(np.clip(t, 0, 0.999) * len(ramp))]
 
-    # ---- the cliff dropping to the water
-    cliff = W.spoly(S, P([(300, 1100), (330, 880), (420, 700), (540, 600), (640, 470), (760, 370), (920, 340), (980, 1100)]))
-    sc.stitches(cliff, ROCK, Y.contour_field(cliff), width=12 * k, length=30 * k, puff=1.0, shadow=0.5, edge_wobble=1.0)
+    sc.stitches(W.rect(S, B(-20, 384, 900, 1100)), sea_col, Y.wave_field(S, 0.0, 0.35, 300 * k, rng), 0.36, 0.2, width=12 * k, length=40 * k, puff=0,
+                edge_wobble=0)
+    sh = W.spoly(S, P([(150, 640), (300, 600), (420, 660), (450, 800), (400, 960), (330, 1090), (280, 900), (310, 760), (240, 700)]))
+    sc.stitches(sh, ['#1FA2A6', '#3ABEB6', '#178A94', '#62D0C4'], Y.contour_field(sh), 0.44, 0.1, width=10 * k, length=26 * k, puff=0.3, edge_wobble=1.6)
+    isl = W.blob(S, 250 * k, 628 * k, 66 * k, 34 * k, rng, 5)
+    sc.add(Y.loops(isl, ['#3A3238', '#4E424A', '#2E282E', '#62565C'], Y.contour_field(isl), rng, width=9 * k, puff=2.0), 0.44, 0.5)
 
-    def box(x0, y0, x1, y1, cols=WHITE, r=10, puff=1.3, shadow=0.5):
-        sc.yarn(W.rect(S, B(x0, y0, x1, y1), r * k), list(cols), mode='dir', angle=0.0, width=9 * k, order='random', stitch=70 * k,
-                wave=(3 * k, 260 * k), puff=puff, shadow=shadow, edge_wobble=0.3)
+    # ---------- the cliff: a sunlit face and a face in shadow ----------
+    dark = W.spoly(S, P([(360, 1100), (420, 860), (520, 700), (640, 520), (780, 390), (960, 350), (1000, 1100)]))
+    sc.stitches(dark, ROCK_D, Y.contour_field(dark), 0.46, 0.45, width=12 * k, length=30 * k, puff=1.0, edge_wobble=1.0)
+    lit = W.spoly(S, P([(360, 1100), (420, 860), (520, 700), (640, 520), (780, 390), (760, 520), (640, 700), (560, 900), (520, 1100)]))
+    sc.stitches(lit, ROCK_L, Y.contour_field(lit), 0.46, 0.3, width=12 * k, length=30 * k, puff=1.2, edge_wobble=1.4)
 
-    def arch(x, y, w_, h_, col=OPEN):
+    # ---------- building blocks ----------
+    def box(x0, y0, x1, y1, dx=None, dy=None, depth=0.55, front=FRONT, top=TOP, side=SIDE, shadow=0.5):
+        """A house as three faces: lit front, bright top, shaded right side."""
+        dx = (x1 - x0) * 0.22 if dx is None else dx
+        dy = dx * 0.55 if dy is None else dy
+        ang = float(np.arctan2(-dy, dx))
+        sc.yarn(W.poly(S, P([(x1, y0), (x1 + dx, y0 - dy), (x1 + dx, y1 - dy), (x1, y1)])), side, depth, shadow, mode='dir', angle=np.pi / 2,
+                width=8 * k, order='random', puff=0.5, edge_wobble=0.15)
+        sc.yarn(W.poly(S, P([(x0, y0), (x0 + dx, y0 - dy), (x1 + dx, y0 - dy), (x1, y0)])), top, depth, 0.2, mode='dir', angle=ang, width=8 * k,
+                order='random', puff=0.5, edge_wobble=0.15)
+        sc.yarn(W.rect(S, B(x0, y0, x1, y1), 4 * k), front, depth, 0.3, mode='dir', angle=0.0, width=9 * k, order='random', stitch=70 * k, puff=0.7,
+                edge_wobble=0.2)
+
+    def arch(x, y, w_, h_, col=OPEN, depth=0.55):
         m = W.union(W.rect(S, B(x - w_ / 2, y, x + w_ / 2, y + h_), 3 * k), W.ellipse(S, B(x - w_ / 2, y - w_ / 2, x + w_ / 2, y + w_ / 2)))
-        sc.yarn(m, [col, col], mode='dir', angle=np.pi / 2, width=5 * k, puff=0.4, shadow=0.15, edge_wobble=0.1, fuzz=0.2)
+        sc.yarn(m, [col, col], depth, 0.25, mode='dir', angle=np.pi / 2, width=5 * k, puff=0.3, edge_wobble=0.1, fuzz=0.2)
+        sc.yarn(W.poly(S, P([(x - w_ / 2, y + h_ * 0.1), (x - w_ / 2 + w_ * 0.28, y), (x - w_ / 2 + w_ * 0.28, y + h_), (x - w_ / 2, y + h_)])),
+                ['#C9CCD6', '#DADCE4'], depth, 0, mode='dir', angle=np.pi / 2, width=4 * k, puff=0.3, edge_wobble=0, fuzz=0.1)   # the reveal: wall thickness
 
-    def dome(cx, base, rx, h, ring=True):
-        m = W.spoly(S, P([(cx - rx, base), (cx - rx * 0.96, base - h * 0.5), (cx - rx * 0.62, base - h * 0.88), (cx, base - h),
-                          (cx + rx * 0.62, base - h * 0.88), (cx + rx * 0.96, base - h * 0.5), (cx + rx, base), (cx, base + 6)]))
-        sc.yarn(m, DOME, mode='radial', center=(cx * k, (base - h * 1.9) * k), width=10 * k, order='random', puff=2.6, shadow=0.55,
-                edge_wobble=0.15, jitter=0.1)
-        if ring:
-            sc.yarn(W.rect(S, B(cx - rx - 8, base - 6, cx + rx + 8, base + 12), 8 * k), WHITE, mode='dir', angle=0, width=6 * k, order='random',
-                    puff=1.7, shadow=0.4)
+    def round_tower(cx, top_y, r, h, cols, depth, stitch=12):
+        obj = D.Revolve(S, cx * k, top_y * k, [(0, r * k), (h * k, r * k)], pitch=PITCH)
+        sc.add(obj.render(cols, rng, tex='coil', stitch=stitch * 1.6 * k, row=stitch * k, relief=0.9, fuzz=0.6), depth, 0.5)
 
-    # ---- the village climbing the ridge: small white cubes with a few pastel ones
-    pastel = ['#F2C9A6', '#F6DEB0', '#C9DCF0', '#F0B8A0']
-    for _ in range(46):
-        x, y = rng.uniform(740, 1350), rng.uniform(250, 470)
-        if y > 250 + (1350 - x) * 0.34:
-            w_, h_ = rng.uniform(38, 80), rng.uniform(28, 54)
-            box(x, y, x + w_, y + h_, WHITE if rng.random() < 0.78 else [pastel[rng.integers(4)]] * 2, r=7, puff=1.1, shadow=0.42)
-            if rng.random() < 0.6:
-                arch(x + w_ * 0.5, y + h_ * 0.45, 9, 12, OPEN2)
+    def dome(cx, base_y, r, depth, cols=DOME, squash=0.92):
+        """A true hemisphere sitting with its base circle centred at (cx, base_y)."""
+        n = 30
+        th = np.linspace(0, np.pi / 2, n)
+        prof = list(zip((r * squash - r * squash * np.cos(th)) * k, r * np.sin(th) * k))
+        obj = D.Revolve(S, cx * k, (base_y - r * squash * np.cos(PITCH)) * k, prof, pitch=PITCH)
+        sc.add(obj.render(cols, rng, tex='coil', stitch=20 * k, row=11 * k, relief=1.0, fuzz=0.7), depth, 0.5)
+        sc.yarn(W.ellipse(S, B(cx - 7, base_y - r * squash * 1.02 - 8, cx + 7, base_y - r * squash * 1.02 + 6)), '#FFFFFF', depth, 0.3, mode='spiral',
+                width=4 * k, puff=1.8)
 
-    # ---- upper church with its own blue dome
-    box(1040, 300, 1230, 430)
-    for x in (1078, 1128, 1186):
-        arch(x, 334, 16, 40)
-    box(1056, 262, 1204, 310, r=8)
-    dome(1130, 266, 80, 78)
-    sc.yarn(W.union(W.rect(S, B(1127, 170, 1133, 196), 2 * k), W.rect(S, B(1120, 177, 1140, 183), 2 * k)), '#FFFFFF', mode='contour', width=3.5 * k,
-            puff=1.4, shadow=0.3, fuzz=0.2)
-    box(1060, 420, 1330, 560, [WHITE[1], WHITE[2], WHITE[0]])
-    arch(1118, 470, 22, 50)
+    def cast(pts, depth=0.55, strength='#A9B4CE'):
+        sc.felt(W.spoly(S, P(pts)), strength, depth, shadow=0, puff=0.15, fuzz=0.15, wobble=0.6)
 
-    # ---- terraces and walls stepping down
-    box(1090, 540, 1200, 720, [WHITE[1], WHITE[0], WHITE[2]])
-    box(1180, 540, 1370, 700, [WHITE[2], WHITE[1], '#E2DDD0'])
-    box(780, 660, 1140, 800)
-    box(1100, 700, 1370, 860, [WHITE[1], WHITE[2], WHITE[0]])
-    sc.yarn(W.spoly(S, P([(800, 720), (840, 660), (920, 632), (1000, 660), (1040, 720), (920, 730)])), WHITE, mode='contour', width=9 * k, puff=2.0,
-            shadow=0.45)                                                                # barrel vault
-    for x, y in ((1240, 600), (1300, 600), (1220, 760), (1290, 760)):
-        arch(x, y, 20, 44, OPEN2 if y > 700 else OPEN)
+    # ---------- the village climbing the ridge (back rows first) ----------
+    slope = W.spoly(S, P([(760, 520), (900, 380), (1080, 270), (1390, 230), (1390, 1010), (800, 1010)]))                 # the hillside the houses sit on
+    sc.yarn(slope, ['#D6D4CE', '#CBC9C4', '#DEDCD6', '#C2C2C4'], 0.48, 0.4, mode='dir', angle=-0.3, width=11 * k, order='random', stitch=90 * k,
+            wave=(8 * k, 300 * k), puff=0.6, edge_wobble=0.5)
+    pastel = [['#F2C9A6', '#EDBE98'], ['#F6DEB0', '#EED2A0'], ['#C9DCF0', '#BCD0E8']]
+    rows = [(300, 0.46, 34), (350, 0.48, 40), (402, 0.5, 46), (456, 0.52, 52)]
+    for y, dep, h_ in rows:
+        x = 760 + (y - 300) * 0.2 + rng.uniform(0, 30)
+        while x < 1360:
+            w_ = rng.uniform(46, 92)
+            if not (1020 < x + w_ / 2 < 1250 and y < 420) and x > 720 + (470 - y) * 1.2:
+                fr = FRONT if rng.random() < 0.8 else pastel[rng.integers(3)]
+                box(x, y - h_ * rng.uniform(0.8, 1.3), x + w_, y, depth=dep, front=fr, shadow=0.42)
+                if rng.random() < 0.7:
+                    arch(x + w_ * rng.uniform(0.3, 0.7), y - h_ * 0.5, 9, 14, OPEN2, dep)
+            x += w_ + rng.uniform(6, 22)
 
-    # ---- the great dome on its drum
-    box(828, 486, 1108, 690, WHITE, r=14, puff=1.6)
-    for x in (880, 946, 1046):
-        arch(x, 560, 22, 52)
-    dome(968, 490, 134, 138)
+    # upper church
+    box(1050, 300, 1220, 440, 40, 22, depth=0.5)
+    for x in (1086, 1134, 1184):
+        arch(x, 344, 16, 44, depth=0.5)
+    round_tower(1140, 250, 74, 46, FRONT + TOP, 0.5, stitch=9)
+    dome(1140, 252, 80, 0.5)
 
-    # ---- bell tower: arcades, a bell, a small ribbed dome
-    box(616, 600, 792, 760, WHITE, r=12)
-    box(636, 468, 772, 612, [WHITE[0], WHITE[3], WHITE[1]], r=10, puff=1.6)
-    for x in (670, 704, 738):
-        arch(x, 508, 22, 74, '#6E5A54')
-    for x in (660, 748):
-        arch(x, 652, 30, 78, '#6E5A54')
-    sc.yarn(W.spoly(S, P([(690, 664), (696, 640), (704, 632), (712, 640), (718, 664), (704, 670)])), ['#8A6A3A', '#A8844A'], mode='contour', width=4.5 * k,
-            puff=1.8, shadow=0.4)
-    dome(704, 470, 64, 78)
-    sc.yarn(W.union(W.rect(S, B(701, 366, 707, 394), 2 * k), W.rect(S, B(694, 374, 714, 380), 2 * k)), '#FFFFFF', mode='contour', width=3.5 * k, puff=1.4,
-            shadow=0.3, fuzz=0.2)
+    # terraces stepping down: wide boxes whose bright tops read as floors
+    box(1150, 560, 1380, 700, 60, 34, depth=0.55)
+    box(790, 690, 1130, 830, 70, 40, depth=0.57)
+    box(1110, 730, 1380, 900, 70, 40, depth=0.6)
+    for x, y in ((1230, 600), (1300, 600), (1200, 780), (1290, 780)):
+        arch(x, y, 22, 50, OPEN2 if y > 700 else OPEN, 0.58)
 
-    # ---- parasols, a pot of flowers
-    for x, y, r in ((1110, 700, 62), (1330, 388, 70)):
-        sc.yarn(W.rect(S, B(x - 2.5, y, x + 2.5, y + 70), 2 * k), '#8A7A6A', mode='dir', angle=np.pi / 2, width=4 * k, shadow=0.15, edge_wobble=0)
+    # the great church: cubic body, a low round drum, the big dome
+    box(820, 500, 1100, 700, 64, 36, depth=0.56)
+    for x in (876, 950, 1040):
+        arch(x, 578, 24, 58, depth=0.56)
+    round_tower(990, 440, 138, 56, FRONT + TOP, 0.56, stitch=10)
+    dome(990, 446, 142, 0.56)
+
+    # bell tower: two stacked boxes with arcades, a bell, a small dome
+    box(612, 620, 780, 790, 40, 22, depth=0.58)
+    box(632, 484, 762, 628, 34, 19, depth=0.58)
+    for x in (664, 697, 730):
+        arch(x, 520, 22, 78, '#6E5A54', 0.58)
+    for x in (654, 738):
+        arch(x, 672, 30, 86, '#6E5A54', 0.58)
+    sc.yarn(W.spoly(S, P([(682, 690), (688, 664), (696, 654), (704, 664), (710, 690), (696, 696)])), ['#8A6A3A', '#A8844A'], 0.58, 0.4, mode='contour',
+            width=4.5 * k, puff=1.8)
+    round_tower(714, 452, 60, 30, FRONT + TOP, 0.58, stitch=8)
+    dome(714, 452, 62, 0.58)
+
+    # parasols and flowers on the terraces
+    for x, y, r in ((1120, 730, 62), (1320, 560, 60)):
+        sc.yarn(W.rect(S, B(x - 2.5, y, x + 2.5, y + 70), 2 * k), '#8A7A6A', 0.6, 0.15, mode='dir', angle=np.pi / 2, width=4 * k, edge_wobble=0)
         sc.yarn(W.spoly(S, P([(x - r, y + 8), (x - r * 0.5, y - r * 0.3), (x, y - r * 0.42), (x + r * 0.5, y - r * 0.3), (x + r, y + 8), (x, y + 2)])),
-                [CREAM[1], CREAM[3], '#FFFFFF'], mode='radial', center=(x * k, (y - r * 1.4) * k), width=8 * k, order='cycle', puff=1.9, shadow=0.5)
-    for x, y in ((1190, 690), (1206, 672), (1178, 668)):
-        sc.yarn(W.ellipse(S, B(x - 9, y - 9, x + 9, y + 9)), ['#D8405A', '#F08098'][x % 2], mode='spiral', width=4 * k, puff=1.8, shadow=0.35)
+                ['#F5ECCC', '#FFFFFF', '#EFE4BE'], 0.6, 0.5, mode='radial', center=(x * k, (y - r * 1.4) * k), width=8 * k, order='cycle', puff=1.9)
+    for x, y in ((1196, 716), (1212, 698), (1184, 694)):
+        sc.yarn(W.ellipse(S, B(x - 9, y - 9, x + 9, y + 9)), ['#D8405A', '#F08098'][x % 2], 0.6, 0.35, mode='spiral', width=4 * k, puff=1.8)
 
-    # ---- foreground: warm plaster wall sweeping across, and a round chimney
-    wall = W.spoly(S, P([(140, 1100), (300, 930), (560, 900), (760, 820), (1000, 770), (1240, 790), (1300, 860), (1280, 1100)]))
-    sc.yarn(wall, CREAM, mode='contour', width=13 * k, order='random', stitch=110 * k, puff=1.6, shadow=0.6, edge_wobble=0.4)
-    sc.yarn(W.rect(S, B(334, 716, 556, 920), 40 * k), CREAM, mode='dir', angle=0.0, width=12 * k, order='random', stitch=90 * k,
-            wave=(6 * k, 260 * k), puff=2.4, shadow=0.6, edge_wobble=0.3)
-    sc.yarn(W.ellipse(S, B(336, 690, 554, 760)), [CREAM[3], CREAM[1], CREAM[0]], mode='contour', width=10 * k, puff=1.6, shadow=0.4)
-    sc.yarn(W.spoly(S, P([(376, 724), (372, 660), (410, 632), (430, 606), (450, 606), (466, 632), (512, 660), (508, 724)])), [CREAM[3], CREAM[1], CREAM[2]],
-            mode='contour', width=9 * k, puff=1.9, shadow=0.5)
-    arch(442, 690, 56, 30, '#8A7A5A')
-    rocks = W.spoly(S, P([(1130, 1100), (1170, 960), (1290, 800), (1360, 790), (1380, 860), (1380, 1100)]))
-    sc.yarn(rocks, [WHITE[1], WHITE[2], SHADE, WHITE[0], '#E6E0D0'], mode='contour', width=13 * k, order='random', stitch=90 * k, puff=1.8, shadow=0.6,
-            edge_wobble=0.6)
+    # ---------- near things, big and soft: round chimney and the plaster wall ----------
+    round_tower(450, 760, 118, 190, CREAM, 0.78, stitch=13)
+    sc.yarn(W.ellipse(S, B(332, 722, 568, 802)), CREAM[::-1], 0.78, 0.3, mode='contour', width=11 * k, puff=1.2)            # flat top of the drum
+    box(392, 668, 500, 748, 26, 14, depth=0.78, front=CREAM, top=['#FBF4DA', '#F5ECCC'], side=CREAM_S)
+    arch(446, 706, 52, 30, '#7A6A4A', 0.78)
+    wall = W.spoly(S, P([(60, 1100), (240, 980), (560, 950), (800, 880), (1040, 850), (1260, 880), (1380, 960), (1380, 1100)]))
+    sc.yarn(wall, CREAM, 0.95, 0.6, mode='contour', width=15 * k, order='random', stitch=120 * k, puff=2.0, edge_wobble=0.4)
     return sc
 
 
@@ -156,7 +181,7 @@ if __name__ == '__main__':
         import palettes
         palettes.use(a.palette)
     Wd, Hd = map(int, a.size.split('x'))
-    im = Y.finish(build(Wd, Hd, a.seed).render(), np.random.default_rng(0))
+    im = W.finish(build(Wd, Hd, a.seed).render(), np.random.default_rng(0), tilt=(0.0, 0.1), warmth=0.5, vignette=0.2, saturation=1.12)
     m = int(Wd * 0.012)
     im.crop((m, m, Wd - m, Hd - m)).resize((Wd, Hd)).save(a.out)
     print('wrote', a.out)

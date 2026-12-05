@@ -22,7 +22,7 @@ one, say so once and aim for "charming and clearly yarn", not "photograph".
 | A poster with yarn lettering (title, quote, greeting) on a woven panel | `Y.text()` mask + `mode='contour'`; start from `templates/tapestry_poster.py` |
 | A famous painting rebuilt by hand (not converted from an image) | start from `templates/starry_night.py` |
 | A city or landmark scene (buildings, bridge, lights, reflections) | start from `templates/london_night.py` or `templates/shanghai_dusk.py` |
-| A hillside town of white cubes and domes above the sea | start from `templates/santorini.py` |
+| A scene that must feel three-dimensional; a hillside town of cubes and domes | start from `templates/santorini.py` |
 | A single building or monument, front on (temple, arch, cathedral, tower) | start from `templates/temple_of_heaven.py`, `templates/arc_de_triomphe.py` or `templates/notre_dame.py` |
 | A view from above with many small buildings, or a skyline of stacked blocks | start from `templates/geneva_aerial.py` or `templates/st_pauls_skyline.py` |
 | Wheels, rings and spoked structures | start from `templates/lake_wheel.py` |
@@ -140,6 +140,19 @@ Y.finish(sc.render(), np.random.default_rng(0)).save('out.png')
 - Palette: dusty saturated yarn colours, off-white `#fbf8f1`, never pure black.
 - Painting conversions work best on images with clear shapes and strokes. Faces and fine
   architecture lose detail; raise `--width`, lower `--stitch`, and warn the user.
+
+## Depth: making a flat yarn picture feel three-dimensional
+
+When the user wants more 3D feeling, start from `templates/santorini.py` and use all of these together:
+
+- Round forms (domes, drums, towers, balls, pots) are real 3D: `wool3d.Revolve(...).render(tex='coil')`, so the yarn wraps the form and
+  the light falls off round it. Do not fake them with a flat `radial` fill.
+- Boxy forms get three faces: a lit front, a brighter top, and a shaded side in a cool grey-blue. One light direction for the whole scene.
+- Openings show wall thickness: a pale sliver on one inner edge.
+- Build with `W.Scene(focus=..., dof=8)` and give every sprite a `depth`. Keep the subject at `focus`; let the far background and one big
+  near object go soft.
+- Distance fades: far land paler and bluer, water pale at the horizon and dark close by.
+- Overlap generously, and make near objects much larger than far ones.
 
 ## Buildings
 
