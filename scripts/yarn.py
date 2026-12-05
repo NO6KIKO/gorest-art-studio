@@ -372,6 +372,11 @@ class Hoop(W.Scene):
         super().__init__(Wd, Hd, seed=seed, focus=0.5, dof=0,
                          bg=linen((Wd, Hd), cloth, rng) if bg is None else bg)
 
+    group = None        # set sc.group = 'name' and everything added afterwards belongs to that movable group
+
+    def add(self, sprite, depth=0.5, shadow=0.38, name=None):
+        super().add(sprite, depth, shadow, name or self.group)
+
     def yarn(self, mask, colors, shadow=0.42, name=None, **kw):
         self.add(yarn(mask, colors, self.rng, **kw), 0.5, shadow, name)
 

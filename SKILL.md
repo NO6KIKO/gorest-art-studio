@@ -163,11 +163,22 @@ When the user wants more 3D feeling, start from `templates/santorini.py` and use
 - Roof tiles fan from the peak with `mode='radial'`; rose windows are `radial` with alternating dark and light strands.
 - Work bottom-up or back-to-front so each overhang covers what is below, and never run a band across an opening.
 
-## Animating
+## Animating: yarn worlds should move
 
-Sprites are rendered once; `sc.render({'name': (dx, dy)})` only re-composites, so fibres
-do not flicker. Drive offsets with `sin(2*pi*t)` for seamless loops; 12 to 24 fps and
-small hops give a stop-motion feel. See `frame()` in `templates/london_night.py`; `Scene.merge()` plus `render(rotations=...)` spins a group such as a wheel.
+Two layers of motion; use both when the user wants something lively.
+
+1. **The yarn flows** (works on any finished picture, no scene changes needed):
+   `python scripts/flow.py still.png out.mp4 --frames 96 --speed 16`. The strands creep along their own direction in a seamless loop while
+   outlines stay put. In a script: `fl = flow.Flow(first_frame)` then `fl.apply(frame, t)`. Raise `--speed` for water and sky, lower it
+   (8 to 10) for pictures full of small detail or lettering.
+2. **Things move** (scripted per scene): sprites are rendered once and only re-composited, so fibres do not flicker.
+   On a `Y.Hoop`, set `sc.group = 'name'` before drawing a movable thing and `sc.group = None` after; then
+   `sc.render({'name': (dx, dy)})` shifts it. `sc.merge('wheel', centre, radius)` plus `render(rotations={'wheel': deg})` spins a group.
+   Drive every offset with `sin(2*pi*t)` and whole-number multiples so the loop closes; hops, bobbing, swaying, drips that fall and
+   reappear, things that cross and wrap round.
+
+`templates/ice_cream_fondue.py out.mp4` does both together (see `offsets()` and its `__main__`); `templates/london_night.py out.mp4` shows
+wrap-round traffic and a rotating wheel. 12 to 24 fps; 96 frames at 24 fps is a good 4 second loop. `gallery/loops/` has one per template.
 
 ## Check before delivering
 
