@@ -35,7 +35,8 @@ one, say so once and aim for "charming and clearly yarn", not "photograph".
 Layout: `scripts/` is the library (`wool.py`, `yarn.py`, `wool3d.py`, `palettes.py`) plus the `woolify.py` converter;
 `templates/` holds one finished, runnable scene per kind of picture. To make something new, copy the nearest template
 into the working folder, keep its structure, and change shapes, colours and text. Every template takes
-`out.png [--size WxH] [--seed N] [--palette NAME]`. `gallery/` shows what each template renders.
+`out.png [--size WxH] [--seed N] [--palette NAME]`. `gallery/` shows what each template renders; `gallery/loops/` has a moving loop per template and `gallery/reel.mp4` joins them all.
+`extras/yarn-london-3d/index.html` is a browsable 3D yarn world (one HTML file, three.js) to adapt when the user wants something to walk around in.
 
 2D and 3D mix freely: every renderer returns a sprite `(rgba, origin)` that goes into one
 `Scene` with shadows and depth of field. Run a demo first if unsure what a look is.

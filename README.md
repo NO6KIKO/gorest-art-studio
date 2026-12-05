@@ -51,7 +51,7 @@ Every template takes `out.png [--size WxH] [--seed N] [--palette NAME]`.
 | `scripts/flow.py` | 让成图流动：毛线沿自身纹路缓慢爬行的无缝循环 |
 | `scripts/reel.py` | 把多段视频拼成一个合集 |
 | `templates/` | 17 个完整场景，新画从最接近的一个改起 |
-| `gallery/` | 每个模板的渲染结果和配色对比图；`gallery/loops/` 是每个模板的流动循环视频 |
+| `gallery/` | 每个模板的渲染结果和配色对比图；`gallery/loops/` 是每个模板的循环视频；`gallery/reel.mp4` 是全部场景的合集 |
 | `extras/yarn-london-3d/` | 可以在浏览器里逛的 3D 毛线小世界（单个 HTML，three.js） |
 
 ## 画法 / How it works
