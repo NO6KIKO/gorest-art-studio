@@ -68,6 +68,13 @@ def write_video(frames, out, fps=24, crf=22):
                     '-crf', str(crf), out], check=True)
 
 
+def animate(render, out, frames=96, fps=24, speed=16.0, crf=22):
+    """render(t) -> finished PIL frame for t in 0..1. Adds the yarn flow on top and writes a seamless loop."""
+    first = np.asarray(render(0.0).convert('RGB'), np.float32) / 255
+    fl = Flow(first, speed=speed * first.shape[1] / 720)
+    write_video((fl.apply(np.asarray(render(i / frames).convert('RGB'), np.float32) / 255, i / frames) for i in range(frames)), out, fps, crf)
+
+
 def flow_still(src, out, frames=96, fps=24, speed=16.0, width=720, crf=22):
     im = Image.open(src).convert('RGB')
     if width and im.width != width:

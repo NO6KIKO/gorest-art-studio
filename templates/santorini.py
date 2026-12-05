@@ -3,6 +3,7 @@ front, a bright top and a shaded side, the sea fades towards the horizon, and th
 the big dome so the far island and the near wall go soft.
 
   python templates/santorini.py out.png [--size 1350x1080] [--seed 33] [--palette NAME]
+  python templates/santorini.py out.mp4 --size 900x720 --frames 144         # a boat crosses, gulls glide, clouds drift, the sea flows
 """
 import argparse
 import os
@@ -11,6 +12,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
+import flow as F  # noqa: E402
 import wool as W  # noqa: E402
 import wool3d as D  # noqa: E402
 import yarn as Y  # noqa: E402
@@ -24,6 +26,11 @@ OPEN, OPEN2, PITCH = '#2C3E7A', '#5A4A44', 0.34
 
 
 class Stage(W.Scene):
+    group = None
+
+    def add(self, sprite, depth=0.5, shadow=0.38, name=None):
+        super().add(sprite, depth, shadow, name or self.group)
+
     def yarn(self, mask, colors, depth=0.55, shadow=0.42, **kw):
         self.add(Y.yarn(mask, colors, self.rng, **kw), depth, shadow)
 
@@ -42,9 +49,16 @@ def build(Wd=1350, Hd=1080, seed=33):
     fld = Y.flow_field(S, base=-0.22, vortices=[(1000 * k, 60 * k, 260 * k, 0.3)], rng=rng, turbulence=0.35)
     sc.stitches(W.rect(S, B(-20, -20, 1370, 430)), lambda x, y: SKYS[int(np.clip(y / (420 * k) * 4.4 + rng.normal(0, 0.5), 0, 4))], fld, 0.3, 0,
                 width=13 * k, length=30 * k, puff=0, edge_wobble=0)
-    for pts, w_ in (([(520, 200), (800, 120), (1100, 80), (1370, 50)], 64), ([(660, 260), (920, 190), (1180, 160)], 38), ([(860, 60), (1100, 22), (1300, 4)], 30)):
+    for ci, (pts, w_) in enumerate((([(520, 200), (800, 120), (1100, 80), (1370, 50)], 64), ([(660, 260), (920, 190), (1180, 160)], 38),
+                                    ([(860, 60), (1100, 22), (1300, 4)], 30))):
+        sc.group = f'cloud{ci}'
         cm = W.ribbon(S, P(pts), np.linspace(w_ * 0.3, w_, 16 * (len(pts) - 1) + 1) * k)
         sc.stitches(cm, ['#FFFFFF', '#EAF0FA', '#D6E2F6'], fld, 0.3, 0.1, width=11 * k, length=30 * k, puff=0.6, edge_wobble=2.2, jitter=0.03)
+    for bi, (bx, by) in enumerate(((300, 150), (360, 190), (250, 215))):                 # gulls
+        sc.group = f'bird{bi}'
+        sc.yarn(W.ribbon(S, P([(bx - 22, by - 9), (bx - 8, by - 3), (bx, by + 4), (bx + 8, by - 3), (bx + 22, by - 9)]), 6 * k), '#FFFFFF', 0.4, 0.1,
+                mode='contour', width=3.5 * k, puff=1.2, edge_wobble=0.2)
+    sc.group = None
     far = W.spoly(S, P([(-40, 318), (180, 292), (420, 300), (640, 332), (800, 356), (800, 396), (-40, 396)]))
     sc.stitches(far, ['#7C7C9E', '#8A86A4', '#9A92A8', '#6E7098'], Y.wave_field(S, 0.05, 0.4, 260 * k, rng), 0.12, 0.2, width=10 * k, length=28 * k, puff=0.5)
 
@@ -60,6 +74,12 @@ def build(Wd=1350, Hd=1080, seed=33):
     isl = W.blob(S, 250 * k, 628 * k, 66 * k, 34 * k, rng, 5)
     sc.add(Y.loops(isl, ['#3A3238', '#4E424A', '#2E282E', '#62565C'], Y.contour_field(isl), rng, width=9 * k, puff=2.0), 0.44, 0.5)
 
+    sc.group = 'boat'                                                                    # a little boat and its wake
+    sc.yarn(W.ribbon(S, P([(40, 520), (90, 516), (150, 519)]), np.linspace(3, 12, 33) * k), ['#DCE8FA', '#FFFFFF'], 0.42, 0.1, mode='contour',
+            width=4 * k, puff=0.6, edge_wobble=0.8)
+    sc.yarn(W.spoly(S, P([(150, 508), (206, 508), (196, 528), (158, 528)])), ['#FFFFFF', '#F2F0EA', '#D8405A'], 0.42, 0.45, mode='contour',
+            width=5 * k, puff=1.8)
+    sc.group = None
     # ---------- the cliff: a sunlit face and a face in shadow ----------
     dark = W.spoly(S, P([(360, 1100), (420, 860), (520, 700), (640, 520), (780, 390), (960, 350), (1000, 1100)]))
     sc.stitches(dark, ROCK_D, Y.contour_field(dark), 0.46, 0.45, width=12 * k, length=30 * k, puff=1.0, edge_wobble=1.0)
@@ -155,8 +175,10 @@ def build(Wd=1350, Hd=1080, seed=33):
     # parasols and flowers on the terraces
     for x, y, r in ((1120, 730, 62), (1320, 560, 60)):
         sc.yarn(W.rect(S, B(x - 2.5, y, x + 2.5, y + 70), 2 * k), '#8A7A6A', 0.6, 0.15, mode='dir', angle=np.pi / 2, width=4 * k, edge_wobble=0)
+        sc.group = f'para{x}'
         sc.yarn(W.spoly(S, P([(x - r, y + 8), (x - r * 0.5, y - r * 0.3), (x, y - r * 0.42), (x + r * 0.5, y - r * 0.3), (x + r, y + 8), (x, y + 2)])),
                 ['#F5ECCC', '#FFFFFF', '#EFE4BE'], 0.6, 0.5, mode='radial', center=(x * k, (y - r * 1.4) * k), width=8 * k, order='cycle', puff=1.9)
+    sc.group = None
     for x, y in ((1196, 716), (1212, 698), (1184, 694)):
         sc.yarn(W.ellipse(S, B(x - 9, y - 9, x + 9, y + 9)), ['#D8405A', '#F08098'][x % 2], 0.6, 0.35, mode='spiral', width=4 * k, puff=1.8)
 
@@ -170,18 +192,39 @@ def build(Wd=1350, Hd=1080, seed=33):
     return sc
 
 
+def frame(sc, t):
+    """Finished frame at loop time t (0..1): a boat crosses the caldera, gulls glide over, clouds and parasols stir."""
+    k, tau = sc.H / 1080, 2 * np.pi
+    off = {'boat': ((((180 + 120 + t * 900) % 900) - 120 - 180) * k, np.sin(t * tau * 4) * 2 * k)}
+    for bi in range(3):
+        span = 1350 + 200
+        off[f'bird{bi}'] = ((((300 + 100 + (t + bi * 0.07) * span) % span) - 100 - 300) * k, (np.sin(t * tau * 2 + bi * 2) * 22 - 60 * t * (1 - t) * 4) * k)
+    for ci in range(3):
+        off[f'cloud{ci}'] = (np.sin(t * tau + ci * 1.9) * 26 * k, np.sin(t * tau + ci) * 5 * k)
+    for x in (1120, 1320):
+        off[f'para{x}'] = (np.sin(t * tau * 2 + x) * 3 * k, 0)
+    im = W.finish(sc.render(off), np.random.default_rng(int(t * 1000)), tilt=(0.0, 0.1), warmth=0.5, vignette=0.2, saturation=1.12)
+    m = int(sc.W * 0.012)
+    return im.crop((m, m, sc.W - m, sc.H - m)).resize((sc.W, sc.H))
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('out')
     ap.add_argument('--size', default='1350x1080')
     ap.add_argument('--seed', type=int, default=33)
     ap.add_argument('--palette', default=None, help='see palettes.py')
+    ap.add_argument('--frames', type=int, default=96)
+    ap.add_argument('--fps', type=int, default=24)
     a = ap.parse_args()
     if a.palette:
         import palettes
         palettes.use(a.palette)
     Wd, Hd = map(int, a.size.split('x'))
-    im = W.finish(build(Wd, Hd, a.seed).render(), np.random.default_rng(0), tilt=(0.0, 0.1), warmth=0.5, vignette=0.2, saturation=1.12)
-    m = int(Wd * 0.012)
-    im.crop((m, m, Wd - m, Hd - m)).resize((Wd, Hd)).save(a.out)
+    anim = a.out.lower().endswith('.mp4')
+    sc = build(Wd, Hd, a.seed)
+    if anim:
+        F.animate(lambda t: frame(sc, t), a.out, a.frames, a.fps)
+    else:
+        frame(sc, 0.0).save(a.out)
     print('wrote', a.out)

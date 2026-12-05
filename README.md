@@ -26,7 +26,8 @@ python templates/tapestry_poster.py out.png --title "好事\n慢慢来" --captio
 python templates/london_night.py out.mp4 --size 720x900 --frames 144   # 循环动画（需要 ffmpeg）
 
 python scripts/flow.py out.png out.mp4                      # 让任意一张成图的毛线流动起来
-python templates/ice_cream_fondue.py out.mp4 --size 720x900 # 物体会动 + 毛线流动
+python templates/ice_cream_fondue.py out.mp4 --size 720x900 # 物体会动 + 毛线流动（forest_train / shanghai_dusk / santorini / starry_night / london_night 同理）
+python scripts/reel.py reel.mp4 a.mp4 b.mp4 c.mp4           # 多段拼成一个视频
 
 python scripts/woolify.py photo.jpg out.png --mode stitch   # 任意图片转毛线针脚
 python scripts/woolify.py photo.jpg out.png --mode punch    # 戳戳绣
@@ -48,6 +49,7 @@ Every template takes `out.png [--size WxH] [--seed N] [--palette NAME]`.
 | `scripts/palettes.py` | 命名色板和一键换色 |
 | `scripts/woolify.py` | 图片转毛线（针脚 / 戳戳绣 / 针织 / 毛毡） |
 | `scripts/flow.py` | 让成图流动：毛线沿自身纹路缓慢爬行的无缝循环 |
+| `scripts/reel.py` | 把多段视频拼成一个合集 |
 | `templates/` | 17 个完整场景，新画从最接近的一个改起 |
 | `gallery/` | 每个模板的渲染结果和配色对比图；`gallery/loops/` 是每个模板的流动循环视频 |
 | `extras/yarn-london-3d/` | 可以在浏览器里逛的 3D 毛线小世界（单个 HTML，three.js） |

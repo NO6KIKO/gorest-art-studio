@@ -177,8 +177,14 @@ Two layers of motion; use both when the user wants something lively.
    Drive every offset with `sin(2*pi*t)` and whole-number multiples so the loop closes; hops, bobbing, swaying, drips that fall and
    reappear, things that cross and wrap round.
 
-`templates/ice_cream_fondue.py out.mp4` does both together (see `offsets()` and its `__main__`); `templates/london_night.py out.mp4` shows
-wrap-round traffic and a rotating wheel. 12 to 24 fps; 96 frames at 24 fps is a good 4 second loop. `gallery/loops/` has one per template.
+Templates that already move when given an `.mp4` output (each has a `frame(sc, t)` to copy from):
+`ice_cream_fondue` (hopping scoops, drips), `forest_train` (a train that follows and turns with a curved track: draw each car once,
+`merge` it, then slide and rotate it along the path), `shanghai_dusk` (a ferry that wraps round, shimmering reflections),
+`santorini` (boat, gulls, drifting clouds), `starry_night` (stars and curls turning on the spot), `london_night` (traffic, a rotating wheel).
+`flow.animate(lambda t: frame(sc, t), 'out.mp4', frames)` adds the yarn flow on top and writes the loop.
+
+To put several clips into one video: `python scripts/reel.py out.mp4 a.mp4 b.mp4 ... --size 720x900`. Clips of a different shape are shown
+whole over a blurred copy of themselves, with a short dip between clips. 12 to 24 fps; 96 frames at 24 fps is a good 4 second loop. `gallery/loops/` has one per template.
 
 ## Check before delivering
 

@@ -1,6 +1,7 @@
 """Shanghai at dusk in yarn: the Oriental Pearl Tower, Lujiazui towers, the Huangpu and a ferry.
 
   python templates/shanghai_dusk.py out.png [--size 1080x1350] [--seed 6] [--palette NAME]
+  python templates/shanghai_dusk.py out.mp4 --size 720x900 --frames 144     # the ferry crosses, lights shimmer, clouds drift
 """
 import argparse
 import os
@@ -9,6 +10,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
+import flow as F  # noqa: E402
 import wool as W  # noqa: E402
 import yarn as Y  # noqa: E402
 blob = W.blob
@@ -39,10 +41,13 @@ def build(Wd=1080, Hd=1350, seed=6):
     sc.stitches(W.rect(S, B(-20, -20, 1100, 1040)), sky_col, fld, width=13 * k, length=30 * k, shadow=0, puff=0, edge_wobble=0)
     sc.yarn(W.ellipse(S, B(118, 760, 318, 960)), [GOLD, '#F9D98A', GOLD, AMBER], mode='spiral', width=13 * k, band=3, puff=1.0,
             shadow=0.25, edge_wobble=0.3)
-    for cx, cy, rx, ry in ((230, 210, 200, 60), (760, 120, 180, 52), (960, 420, 170, 50), (120, 520, 150, 44), (620, 330, 130, 38)):
+    for ci, (cx, cy, rx, ry) in enumerate(((230, 210, 200, 60), (760, 120, 180, 52), (960, 420, 170, 50), (120, 520, 150, 44), (620, 330, 130, 38))):
+        sc.group = f'cloud{ci}'
         cm = blob(S, cx * k, cy * k, rx * k, ry * k, rng, 5)
         sc.stitches(cm, Y.band_colors(cm, ['#F6C9B0', '#EBA79A', '#D58B92', '#B9788E'], 13 * k), Y.contour_field(cm), per='stitch',
                     width=12 * k, length=26 * k, puff=1.3, shadow=0.3, jitter=0.06)
+
+    sc.group = None
 
     def windows(x0, y0, x1, y1, dx, dy, col=GOLD, w_=7, h_=10, p=0.8):
         for yy_ in np.arange(y0, y1, dy):
@@ -140,9 +145,13 @@ def build(Wd=1080, Hd=1350, seed=6):
     sc.yarn(W.rect(S, B(-20, G + 46, 1100, 1370)), [DTEAL, SEA, TEAL, SEA, AQUA, DTEAL, TEAL, '#3A8794', SEA, '#E9A66E', TEAL], mode='dir',
             angle=0.0, width=14 * k, stitch=150 * k, order='cycle', wave=(22 * k, 340 * k), puff=0, shadow=0.3, edge_wobble=0)
 
+    sc.glints = []
+
     def glitter(x, y0, y1, maxw, cols, step=24):
         y = y0
         while y < y1:
+            sc.group = f'g{len(sc.glints)}'
+            sc.glints.append((rng.uniform(0, 6.28), rng.uniform(5, 16) * k, int(rng.integers(1, 4))))
             w_ = maxw * rng.uniform(0.25, 1.0) * (0.55 + 0.45 * (y - y0) / max(y1 - y0, 1))
             ox = rng.uniform(-0.25, 0.25) * maxw
             sc.yarn(W.ellipse(S, B(x + ox - w_, y - 6, x + ox + w_, y + 6)), cols[rng.integers(len(cols))], mode='dir',
@@ -155,6 +164,7 @@ def build(Wd=1080, Hd=1350, seed=6):
         glitter(x, G + 80, 1180 + (x % 90), 26, [col, col, IVORY], step=24)
 
     # ---- ferry
+    sc.group = 'ferry'
     fx, fy = 700, 1210
     sc.yarn(W.spoly(S, P([(fx - 150, fy), (fx + 150, fy), (fx + 118, fy + 52), (fx - 110, fy + 52)])), [CREAM, CRIM, WINE, CRIM], mode='contour',
             width=9 * k, puff=1.6, shadow=0.55)
@@ -163,7 +173,22 @@ def build(Wd=1080, Hd=1350, seed=6):
                 mode='contour', width=7 * k, order='random', puff=1.3, shadow=0.4, edge_wobble=0.3)
         windows(fx - w_ + 14, fy - h0 - 26, fx + w_ - 12, fy - h0 - 12, 20, 40, p=1.0, w_=9, h_=12)
     sc.yarn(W.rect(S, B(fx - 5, fy - 150, fx + 5, fy - 100), 3 * k), CRIM, mode='dir', angle=np.pi / 2, width=5 * k, puff=1.2, shadow=0.3)
+    sc.group = None
     return sc
+
+
+def frame(sc, t):
+    """Finished frame at loop time t (0..1): the ferry crosses and wraps round, reflections shimmer, clouds breathe."""
+    k, tau = sc.W / 1080, 2 * np.pi
+    span = 1080 + 420
+    off = {'ferry': ((((700 + 210 + t * span) % span) - 210 - 700) * k, np.sin(t * tau * 3) * 4 * k)}
+    for i, (ph, amp, sp) in enumerate(sc.glints):
+        off[f'g{i}'] = (np.sin(t * tau * sp + ph) * amp, np.sin(t * tau * sp * 2 + ph) * 1.5 * k)
+    for ci in range(5):
+        off[f'cloud{ci}'] = (np.sin(t * tau + ci * 1.7) * 22 * k, np.sin(t * tau * 2 + ci) * 3 * k)
+    im = Y.finish(sc.render(off), np.random.default_rng(int(t * 1000)))
+    m = int(sc.W * 0.012)
+    return im.crop((m, m, sc.W - m, sc.H - m)).resize((sc.W, sc.H))
 
 
 if __name__ == '__main__':
@@ -172,12 +197,17 @@ if __name__ == '__main__':
     ap.add_argument('--size', default='1080x1350')
     ap.add_argument('--seed', type=int, default=6)
     ap.add_argument('--palette', default=None, help='see palettes.py')
+    ap.add_argument('--frames', type=int, default=96)
+    ap.add_argument('--fps', type=int, default=24)
     a = ap.parse_args()
     if a.palette:
         import palettes
         palettes.use(a.palette)
     Wd, Hd = map(int, a.size.split('x'))
-    im = Y.finish(build(Wd, Hd, a.seed).render(), np.random.default_rng(0))
-    m = int(Wd * 0.012)
-    im.crop((m, m, Wd - m, Hd - m)).resize((Wd, Hd)).save(a.out)
+    anim = a.out.lower().endswith('.mp4')
+    sc = build(Wd, Hd, a.seed)
+    if anim:
+        F.animate(lambda t: frame(sc, t), a.out, a.frames, a.fps)
+    else:
+        frame(sc, 0.0).save(a.out)
     print('wrote', a.out)

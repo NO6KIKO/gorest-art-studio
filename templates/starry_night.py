@@ -1,6 +1,7 @@
 """Van Gogh's The Starry Night (1889, public domain) redone as a yarn painting.
 
   python templates/starry_night.py out.png [--size 1350x1080] [--seed 2] [--palette NAME]
+  python templates/starry_night.py out.mp4 --size 900x720 --frames 144      # stars and curls turn, the sky streams, the cypress sways
 """
 import argparse
 import os
@@ -9,6 +10,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
+import flow as F  # noqa: E402
 import wool as W  # noqa: E402
 import yarn as Y  # noqa: E402
 blob = W.blob
@@ -50,20 +52,30 @@ def build(Wd=1350, Hd=1080, seed=2):
     sc.stitches(W.rect(S, B(-20, -20, 1370, 860)), sky_col, fld, width=13 * k, length=30 * k, shadow=0, puff=0, edge_wobble=0)
 
     # --- the two great curls: one coiled strand each, alternating light and dark turns
+    sc.group = 'curl1'
     sc.yarn(W.ellipse(S, (v1[0] - 105 * k, v1[1] - 105 * k, v1[0] + 105 * k, v1[1] + 105 * k)),
             [ICE, AZURE, WHITE, COBALT, SKY, LEMON, AZURE], mode='spiral', width=13 * k, order='cycle', band=4, puff=0.4, shadow=0.12,
             edge_wobble=1.2, jitter=0.12)
+    sc.merge('curl1', v1[:2], 150 * k)
+    sc.group = 'curl2'
     sc.yarn(W.ellipse(S, (v2[0] - 66 * k, v2[1] - 66 * k, v2[0] + 66 * k, v2[1] + 66 * k)),
             [SKY, COBALT, ICE, AZURE, WHITE], mode='spiral', width=12 * k, order='cycle', band=3, puff=0.4, shadow=0.12, edge_wobble=1.2)
 
+    sc.merge('curl2', v2[:2], 110 * k)
     # --- stars: rings of light, warm at the heart
     for i, (x, y, r) in enumerate(stars):
+        sc.group = f'star{i}'
         rings = [ICE, MINT, LEMON, YEL, YEL, GOLD, ORANGE] if i != 4 else [ICE, WHITE, WHITE, LEMON, WHITE, YEL, GOLD]
         sc.yarn(W.ellipse(S, B(x - r, y - r, x + r, y + r)), rings, mode='contour', width=max(7, r * 0.2) * k, puff=1.5,
                 stitch=26 * k, shadow=0.4, edge_wobble=0.5)
+        sc.merge(f'star{i}', (x * k, y * k), (r + 36) * k)
+    sc.nstars = len(stars)
     mx, my, mr = moon
+    sc.group = 'moon'
     sc.yarn(W.ellipse(S, B(mx - mr, my - mr, mx + mr, my + mr)), [MINT, LEMON, LEMON, YEL, YEL, GOLD, GOLD], mode='contour',
             width=12 * k, puff=1.4, stitch=40 * k, shadow=0.4, edge_wobble=0.5)
+    sc.merge('moon', (mx * k, my * k), (mr + 40) * k)
+    sc.group = None
     cres = np.clip(W.ellipse(S, B(mx - 62, my - 62, mx + 62, my + 62)) - W.ellipse(S, B(mx - 92, my - 70, mx + 20, my + 42)), 0, 1)
     sc.yarn(cres, [ORANGE, GOLD, '#EE9A2A'], mode='contour', width=9 * k, order='random', puff=2.0, shadow=0.5, edge_wobble=0.3)
 
@@ -109,13 +121,25 @@ def build(Wd=1350, Hd=1080, seed=2):
     # --- the cypress: a dark flame up the left side, stitches licking upwards
     yy, xx = np.mgrid[0:Hd, 0:Wd].astype(np.float32)
     tf = -np.pi / 2 + 0.6 * np.sin(yy / (80 * k) + xx / (55 * k)) + (W.noise(Hd, Wd, 110, rng) - 0.5) * 0.6
+    sc.group = 'tree'
     small = W.spoly(S, P([(330, 1100), (318, 930), (352, 800), (340, 690), (372, 600), (392, 700), (420, 820), (400, 940), (440, 1100)]))
     sc.stitches(small, [PINE, NIGHT, '#26301C', MOSSY, NIGHT], tf, width=13 * k, length=36 * k, puff=1.4, edge_wobble=1.4, shadow=0.5)
     tree = W.spoly(S, P([(150, 1100), (120, 960), (168, 800), (140, 640), (196, 500), (176, 380), (226, 260), (236, 170),
                          (262, 95), (280, 190), (268, 300), (312, 420), (290, 540), (346, 680), (318, 820), (372, 960), (350, 1100)]))
     sc.stitches(tree, [PINE, NIGHT, '#26301C', NIGHT, MOSSY, '#18241A', BARK], tf, width=14 * k, length=42 * k, puff=1.7,
                 edge_wobble=1.6, shadow=0.55)
+    sc.group = None
     return sc
+
+
+def frame(sc, t):
+    """Finished frame at loop time t (0..1): every star turns on the spot, the two curls wind against each other."""
+    rot = {f'star{i}': 360 * t * (1 if i % 2 else -1) for i in range(sc.nstars)}
+    rot.update(moon=360 * t, curl1=-360 * t, curl2=360 * t)
+    off = {'tree': (np.sin(t * 2 * np.pi) * 5 * sc.H / 1080, 0)}
+    im = Y.finish(sc.render(off, rot), np.random.default_rng(int(t * 1000)))
+    m = int(sc.W * 0.012)
+    return im.crop((m, m, sc.W - m, sc.H - m)).resize((sc.W, sc.H))
 
 
 if __name__ == '__main__':
@@ -124,12 +148,17 @@ if __name__ == '__main__':
     ap.add_argument('--size', default='1350x1080')
     ap.add_argument('--seed', type=int, default=2)
     ap.add_argument('--palette', default=None, help='see palettes.py')
+    ap.add_argument('--frames', type=int, default=96)
+    ap.add_argument('--fps', type=int, default=24)
     a = ap.parse_args()
     if a.palette:
         import palettes
         palettes.use(a.palette)
     Wd, Hd = map(int, a.size.split('x'))
-    im = Y.finish(build(Wd, Hd, a.seed).render(), np.random.default_rng(0))
-    m = int(Wd * 0.012)                                    # trim the unstitched cloth at the very edge
-    im.crop((m, m, Wd - m, Hd - m)).resize((Wd, Hd)).save(a.out)
+    anim = a.out.lower().endswith('.mp4')
+    sc = build(Wd, Hd, a.seed)
+    if anim:
+        F.animate(lambda t: frame(sc, t), a.out, a.frames, a.fps)
+    else:
+        frame(sc, 0.0).save(a.out)
     print('wrote', a.out)

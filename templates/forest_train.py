@@ -1,6 +1,7 @@
 """A little green train winding into a yarn forest beside a swirling river.
 
   python templates/forest_train.py out.png [--size 1080x1350] [--seed 9] [--palette NAME]
+  python templates/forest_train.py out.mp4 --size 720x900 --frames 144     # the train runs through, the river flows
 """
 import argparse
 import os
@@ -9,6 +10,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
+import flow as F  # noqa: E402
 import wool as W  # noqa: E402
 import yarn as Y  # noqa: E402
 blob = W.blob
@@ -43,7 +45,7 @@ def quad(S, p, t, n, L, w_, smooth=True):
     return W.spoly(S, pts) if smooth else W.poly(S, pts)
 
 
-def build(Wd=1080, Hd=1350, seed=9):
+def build(Wd=1080, Hd=1350, seed=9, anim=False):
     sc = Y.Hoop(Wd, Hd, cloth='#2C8048', seed=seed)
     S, rng, k = sc.size, sc.rng, Wd / 1080
     sk = lambda pts: [(x * k, y * k) for x, y in pts]  # noqa: E731
@@ -71,7 +73,7 @@ def build(Wd=1080, Hd=1350, seed=9):
     sc.stitches(river, WATER, np.arctan2(vy, vx).astype(np.float32), width=10 * k, length=26 * k, puff=0.5, shadow=0.4, jitter=0.08)
 
     # ---- track: sand bed, sleepers, two rails; it narrows as it runs away into the trees
-    tp, tt, tn = curve(sk([(-60, 1310), (170, 1200), (360, 1010), (455, 780), (470, 560), (520, 380), (600, 230)]))
+    tp, tt, tn = curve(sk([(-60, 1310), (170, 1200), (360, 1010), (455, 780), (470, 560), (520, 380), (600, 230), (700, 100), (800, -30)]))
     depth = np.interp(tp[:, 1], [200 * k, Hd], [0.5, 1.0])
     bw = 104 * k * depth
     bed = W.poly(S, [tuple(q) for q in tp + tn * bw[:, None] / 2] + [tuple(q) for q in (tp - tn * bw[:, None] / 2)[::-1]])
@@ -108,10 +110,20 @@ def build(Wd=1080, Hd=1350, seed=9):
                 sc.yarn(W.ellipse(S, (q[0] - r_, q[1] - r_, q[0] + r_, q[1] + r_)), GOLD if front else RED, mode='spiral',
                         width=3.5 * k, puff=1.8, shadow=0.3, edge_wobble=0.1)
 
-    i = int(len(tp) * 0.66)                                    # front car; the others couple on behind it
-    for fr, re in ((True, False), (False, False), (False, True)):
-        car(i, fr, re)
-        i -= int((CAR_L * k * depth[i] + 12 * k) / 6.0)
+    if anim:                                                   # draw each car once at one spot; frame() slides and turns it along the track
+        ref = int(len(tp) * 0.42)
+        gap = int((CAR_L * k * depth[ref] + 12 * k) / 6.0)
+        for j, (fr, re) in enumerate(((True, False), (False, False), (False, True))):
+            sc.group = f'car{j}'
+            car(ref, fr, re)
+            sc.group = None
+            sc.merge(f'car{j}', tp[ref], CAR_L * k * depth[ref] * 0.5 + 50 * k)
+        sc.train = dict(tp=tp, tt=tt, ref=ref, gap=gap)
+    else:
+        i = int(len(tp) * 0.58)                                # front car; the others couple on behind it
+        for fr, re in ((True, False), (False, False), (False, True)):
+            car(i, fr, re)
+            i -= int((CAR_L * k * depth[i] + 12 * k) / 6.0)
 
     # ---- forest: canopies of looped yarn, small and dark far away, big and bright up close
     def tree(x, y, r, cols, trunk=True):
@@ -152,18 +164,46 @@ def build(Wd=1080, Hd=1350, seed=9):
     return sc
 
 
+def frame(sc, t):
+    """Finished frame at loop time t (0..1): the train runs up the track into the trees and comes round again."""
+    off, rot = {}, {}
+    if hasattr(sc, 'train'):
+        tp, tt, ref, gap = sc.train['tp'], sc.train['tt'], sc.train['ref'], sc.train['gap']
+        n = len(tp)
+        total = n + 3 * gap + 8
+        a_ref = np.arctan2(tt[ref, 1], tt[ref, 0])
+        for j in range(3):
+            f = (n * 0.3 + t * total - j * gap) % total - gap
+            if 0 <= f < n - 1:
+                i, fr = int(f), f - int(f)
+                p = tp[i] * (1 - fr) + tp[i + 1] * fr
+                a = np.arctan2(tt[i, 1], tt[i, 0])
+                off[f'car{j}'] = tuple(p - tp[ref])
+                rot[f'car{j}'] = -np.degrees(a - a_ref)
+            else:
+                off[f'car{j}'] = (10 ** 5, 10 ** 5)
+    im = Y.finish(sc.render(off, rot), np.random.default_rng(int(t * 1000)))
+    m = int(sc.W * 0.012)
+    return im.crop((m, m, sc.W - m, sc.H - m)).resize((sc.W, sc.H))
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('out')
     ap.add_argument('--size', default='1080x1350')
     ap.add_argument('--seed', type=int, default=9)
     ap.add_argument('--palette', default=None, help='see palettes.py')
+    ap.add_argument('--frames', type=int, default=96)
+    ap.add_argument('--fps', type=int, default=24)
     a = ap.parse_args()
     if a.palette:
         import palettes
         palettes.use(a.palette)
     Wd, Hd = map(int, a.size.split('x'))
-    im = Y.finish(build(Wd, Hd, a.seed).render(), np.random.default_rng(0))
-    m = int(Wd * 0.012)
-    im.crop((m, m, Wd - m, Hd - m)).resize((Wd, Hd)).save(a.out)
+    anim = a.out.lower().endswith('.mp4')
+    sc = build(Wd, Hd, a.seed, anim)
+    if anim:
+        F.animate(lambda t: frame(sc, t), a.out, a.frames, a.fps)
+    else:
+        frame(sc, 0.0).save(a.out)
     print('wrote', a.out)
