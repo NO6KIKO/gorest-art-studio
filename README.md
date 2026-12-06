@@ -4,6 +4,8 @@ Yarn and wool pictures drawn by code. Pure procedural Python (numpy + Pillow + s
 
 It is both a Claude skill (see `SKILL.md`) and a set of runnable templates.
 
+**Community:** come share what you knit, ask questions and request new scenes on Discord: https://discord.gg/mVqGnaDZt
+
 | | | |
 |---|---|---|
 | ![](gallery/starry_night.jpg) `starry_night` | ![](gallery/shanghai_dusk.jpg) `shanghai_dusk` | ![](gallery/temple_of_heaven.jpg) `temple_of_heaven` |
@@ -74,6 +76,10 @@ A stylised hand-craft look, not photorealism. Portraits and fine architecture lo
 ## Notes
 
 `tapestry_poster` and `chinatown_gate` render Chinese lettering by default to show CJK support; pass `--title` or `--plaque` to change the text.
+
+## Community
+
+Everyone is welcome. Join the Discord to show your renders, get help, or suggest the next template: https://discord.gg/mVqGnaDZt
 
 ## License
 
