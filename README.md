@@ -1,4 +1,4 @@
-# gorest-artstudio
+# gorest-art-studio
 
 用代码画毛线画。纯 Python 程序化渲染（numpy + Pillow + scipy），不调用任何图像生成模型。
 Yarn and wool pictures drawn by code: pure procedural Python, no image model.
