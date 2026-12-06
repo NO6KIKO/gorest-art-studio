@@ -1,9 +1,7 @@
 # gorest-art-studio
 
-用代码画毛线画。纯 Python 程序化渲染（numpy + Pillow + scipy），不调用任何图像生成模型。
-Yarn and wool pictures drawn by code: pure procedural Python, no image model.
+Yarn and wool pictures drawn by code. Pure procedural Python (numpy + Pillow + scipy). No image generation model is involved.
 
-它同时是一个 Claude skill（见 `SKILL.md`）和一套可直接运行的模板。
 It is both a Claude skill (see `SKILL.md`) and a set of runnable templates.
 
 | | | |
@@ -15,62 +13,68 @@ It is both a Claude skill (see `SKILL.md`) and a set of runnable templates.
 | ![](gallery/geneva_aerial.jpg) `geneva_aerial` | ![](gallery/embroidery_lake.jpg) `embroidery_lake` | ![](gallery/santorini.jpg) `santorini` |
 | ![](gallery/ice_cream_fondue.jpg) `ice_cream_fondue` | ![](gallery/crochet_berries_3d.jpg) `crochet_berries_3d` | |
 
-## 快速开始 / Quick start
+Moving versions of every scene are in `gallery/loops/`, and `gallery/reel.mp4` joins them all.
+
+## Quick start
 
 ```bash
 pip install -r requirements.txt
 
-python templates/starry_night.py out.png                 # 渲染一个模板
-python templates/embroidery_lake.py out.png --palette blue_night   # 换配色
-python templates/tapestry_poster.py out.png --title "好事\n慢慢来" --caption "GOOD THINGS TAKE TIME"
-python templates/london_night.py out.mp4 --size 720x900 --frames 144   # 循环动画（需要 ffmpeg）
+python templates/starry_night.py out.png                          # render a template
+python templates/embroidery_lake.py out.png --palette blue_night  # change the palette
+python templates/tapestry_poster.py out.png --title "Slow\nis fine" --caption "GOOD THINGS TAKE TIME"
+python templates/london_night.py out.mp4 --size 720x900 --frames 144   # looping animation (needs ffmpeg)
 
-python scripts/flow.py out.png out.mp4                      # 让任意一张成图的毛线流动起来
-python templates/ice_cream_fondue.py out.mp4 --size 720x900 # 物体会动 + 毛线流动（forest_train / shanghai_dusk / santorini / starry_night / london_night 同理）
-python scripts/reel.py reel.mp4 a.mp4 b.mp4 c.mp4           # 多段拼成一个视频
+python scripts/flow.py out.png out.mp4                       # make the yarn of any finished picture flow
+python templates/ice_cream_fondue.py out.mp4 --size 720x900  # things move and the yarn flows
+python scripts/reel.py reel.mp4 a.mp4 b.mp4 c.mp4            # join several clips into one video
 
-python scripts/woolify.py photo.jpg out.png --mode stitch   # 任意图片转毛线针脚
-python scripts/woolify.py photo.jpg out.png --mode punch    # 戳戳绣
-python scripts/woolify.py photo.jpg out.png --mode knit     # 针织图
-python scripts/palettes.py                                  # 列出所有色板
+python scripts/woolify.py photo.jpg out.png --mode stitch    # any image to yarn stitches
+python scripts/woolify.py photo.jpg out.png --mode punch     # punch-needle loop pile
+python scripts/woolify.py photo.jpg out.png --mode knit      # knitted chart
+python scripts/palettes.py                                   # list all palettes
 ```
 
-每个模板都接受 `out.png [--size 宽x高] [--seed N] [--palette 名称]`。
-Every template takes `out.png [--size WxH] [--seed N] [--palette NAME]`.
+Every template takes `out.png [--size WxH] [--seed N] [--palette NAME]`. These also animate when given an `.mp4` output:
+`ice_cream_fondue`, `forest_train`, `shanghai_dusk`, `santorini`, `starry_night`, `london_night`.
 
-## 目录 / Layout
+## Layout
 
-| 路径 | 内容 |
+| Path | What it holds |
 |---|---|
-| `SKILL.md` | 给 Claude 的使用说明：选哪种画法、怎么搭场景、配色、文字、动画 |
-| `scripts/wool.py` | 羊毛毡、针织、场景合成、景深和后期 |
-| `scripts/yarn.py` | 毛线排线、沿方向场的短针脚、线圈绒面、毛线文字 |
-| `scripts/wool3d.py` | 3D 钩针旋转体（球、水果、花瓶） |
-| `scripts/palettes.py` | 命名色板和一键换色 |
-| `scripts/woolify.py` | 图片转毛线（针脚 / 戳戳绣 / 针织 / 毛毡） |
-| `scripts/flow.py` | 让成图流动：毛线沿自身纹路缓慢爬行的无缝循环 |
-| `scripts/reel.py` | 把多段视频拼成一个合集 |
-| `templates/` | 17 个完整场景，新画从最接近的一个改起 |
-| `gallery/` | 每个模板的渲染结果和配色对比图；`gallery/loops/` 是每个模板的循环视频；`gallery/reel.mp4` 是全部场景的合集 |
-| `extras/yarn-london-3d/` | 可以在浏览器里逛的 3D 毛线小世界（单个 HTML，three.js） |
+| `SKILL.md` | Instructions for Claude: which technique to pick, how to build a scene, colour, lettering, depth, animation |
+| `scripts/wool.py` | Needle felt, knit, scene compositing, depth of field, photo finish |
+| `scripts/yarn.py` | Laid yarn, short stitches along a direction field, loop pile, yarn lettering |
+| `scripts/wool3d.py` | 3D crochet solids of revolution (balls, fruit, vases, domes) |
+| `scripts/palettes.py` | 14 named palettes and one-line recolouring |
+| `scripts/woolify.py` | Image to yarn (stitch / punch needle / knit / felt) |
+| `scripts/flow.py` | Makes a finished picture flow: strands creep along their own grain in a seamless loop |
+| `scripts/reel.py` | Joins several clips into one video |
+| `templates/` | 17 complete scenes; start a new picture from the nearest one |
+| `gallery/` | The render of each template and a palette comparison sheet; `gallery/loops/` has a loop per template; `gallery/reel.mp4` is the full reel |
+| `extras/yarn-london-3d/` | A small 3D yarn world you can walk around in the browser (one HTML file, three.js) |
 
-## 画法 / How it works
+## How it works
 
-每个物体是一块形状加一种颜色。渲染器把形状填成毛线：
+Every object is a shape plus a colour. The renderer fills the shape with yarn:
 
-- **排线**：粗毛线并排铺，方向可以是横排、顺着轮廓、盘绕或放射。
-- **针脚**：短针脚沿一个方向场首尾相接，像笔触一样，适合天空、水流和名画改编。
-- **立体感**：每根线按圆柱上明暗，凸起的部分投下阴影，边缘有浮毛。成图是浮雕感的 2D 图片。
-- **3D**：`wool3d.py` 能把旋转体按真实深度渲染，针脚绕着形体走，但只支持固定视角。
+- **Laid yarn**: thick strands side by side, in rows, following the outline, coiled, or fanned out.
+- **Stitches**: short stitches placed end to end along a direction field, like brush strokes. Good for skies, water and paintings redone in yarn.
+- **Relief**: each strand is shaded as a cylinder, raised pieces cast shadows, edges carry loose fibres. The result is a 2D picture with a raised look.
+- **3D**: `wool3d.py` renders solids of revolution with true depth, so the yarn wraps round the form. One fixed camera only.
 
-## 作为 Claude skill 使用 / Use as a Claude skill
+## Use as a Claude skill
 
-把整个仓库打包成 zip（`SKILL.md` 在顶层），在 Claude 里添加为 skill。之后直接说"画一张毛线版的 XX"即可。
+Zip the repository with `SKILL.md` at the top level and add it to Claude as a skill. Then ask for "a yarn version of ...".
 
-## 局限 / Limits
+## Limits
 
-风格化的手工质感，不是照片级真实感；人像和精细建筑会丢细节；3D 只有旋转体。
+A stylised hand-craft look, not photorealism. Portraits and fine architecture lose detail. 3D covers solids of revolution only.
 
-## 许可 / License
+## Notes
 
-MIT，见 `LICENSE`。《星月夜》原作为公有领域作品；其余场景为原创构图。模板中不包含任何品牌标识。
+`tapestry_poster` and `chinatown_gate` render Chinese lettering by default to show CJK support; pass `--title` or `--plaque` to change the text.
+
+## License
+
+MIT, see `LICENSE`. The Starry Night is a public-domain work; the other scenes are original compositions. No brand marks are included.

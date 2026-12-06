@@ -15,11 +15,11 @@ import wool as W
 
 PALETTES = {
     # old masters: deep, few hues, strong light-dark
-    'repin_cool_warm':   ['#1E2A3E', '#3E4A5E', '#8B6E5E', '#C49A8A', '#E8D2C0'],   # 列宾冷暖
-    'caravaggio_drama':  ['#1E0E0E', '#5C1A1A', '#8B2D2D', '#C4705A', '#E8C8B0'],   # 卡拉瓦乔戏剧
-    'vermeer_pearl':     ['#2D3E56', '#5A6E8E', '#B4B0A0', '#D8D2C0', '#F0ECE0'],   # 维米尔珍珠
-    'vangogh_wheat':     ['#1E3A6E', '#3A6BA0', '#C9A83C', '#E5C84A', '#F2E88A'],   # 梵高麦田
-    'rembrandt_gold':    ['#2A1A0E', '#5C3A1E', '#8B5E2E', '#C49A50', '#E8C870'],   # 伦勃朗暗金
+    'repin_cool_warm':   ['#1E2A3E', '#3E4A5E', '#8B6E5E', '#C49A8A', '#E8D2C0'],   # Repin, cool and warm
+    'caravaggio_drama':  ['#1E0E0E', '#5C1A1A', '#8B2D2D', '#C4705A', '#E8C8B0'],   # Caravaggio drama
+    'vermeer_pearl':     ['#2D3E56', '#5A6E8E', '#B4B0A0', '#D8D2C0', '#F0ECE0'],   # Vermeer pearl
+    'vangogh_wheat':     ['#1E3A6E', '#3A6BA0', '#C9A83C', '#E5C84A', '#F2E88A'],   # Van Gogh wheat field
+    'rembrandt_gold':    ['#2A1A0E', '#5C3A1E', '#8B5E2E', '#C49A50', '#E8C870'],   # Rembrandt dark gold
     # impressionist landscapes: soft, many hues, close in value
     'venice_rose':       ['#BB3C40', '#797466', '#AF98A2', '#D27675', '#C67E4F', '#C88E48', '#9F5F6E'],
     'brittany_meadow':   ['#7A7348', '#D8AC50', '#D28C9A', '#B2CFD0', '#8B7784', '#A68F5E', '#E37247'],
