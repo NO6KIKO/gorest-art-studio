@@ -17,6 +17,23 @@ It is both a Claude skill (see `SKILL.md`) and a set of runnable templates.
 
 Moving versions of every scene are in `gallery/loops/`, and `gallery/reel.mp4` joins them all.
 
+## Picture filters
+
+Two more looks are included. Unlike the yarn templates, these are **filters**: they restyle a picture you give them, they do not draw the subject themselves. Only the overlay (grid, spiral, read-outs, menus, bars) is generated.
+
+| | |
+|---|---|
+| ![](gallery/dither_hud.jpg) `dither_hud.py`: blue ordered-dither blocks under a golden-section tracking HUD | ![](gallery/pixel_rpg_crypt.jpg) `pixel_rpg.py`: limited-palette pixel art framed as a retro dungeon-crawler screen |
+
+```bash
+python scripts/dither_hud.py out.png photo.jpg --names WING,DRAPERY,HEM --cell 5 --edges 0.5   # one picture fills the frame
+python scripts/dither_hud.py out.mp4 a.jpg b.jpg c.jpg --theme amber                            # three pictures, one per panel; looping video
+python scripts/pixel_rpg.py out.png photo.jpg --palette frost --title "Frozen Gate" --focus-y 0.2
+python scripts/pixel_rpg.py out.mp4 photo.jpg --palette ember --log "Oxygen at 12 percent.|Solar flare incoming!"
+```
+
+Subjects with a clear shape on a plain ground (statues, portraits, single buildings) work best. The result keeps the rights of the picture you feed in, so use your own or public-domain images. The gallery examples here are made from this repo's own yarn renders.
+
 ## Quick start
 
 ```bash
@@ -52,6 +69,8 @@ Every template takes `out.png [--size WxH] [--seed N] [--palette NAME]`. These a
 | `scripts/woolify.py` | Image to yarn (stitch / punch needle / knit / felt) |
 | `scripts/flow.py` | Makes a finished picture flow: strands creep along their own grain in a seamless loop |
 | `scripts/reel.py` | Joins several clips into one video |
+| `scripts/dither_hud.py` | Filter: any picture to dithered blocks with a tracking HUD (4 colour themes), still or loop |
+| `scripts/pixel_rpg.py` | Filter: any picture to a retro pixel RPG screen (4 palettes), still or loop |
 | `templates/` | 17 complete scenes; start a new picture from the nearest one |
 | `gallery/` | The render of each template and a palette comparison sheet; `gallery/loops/` has a loop per template; `gallery/reel.mp4` is the full reel |
 | `extras/yarn-london-3d/` | A small 3D yarn world you can walk around in the browser (one HTML file, three.js) |

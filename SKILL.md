@@ -1,6 +1,6 @@
 ---
 name: gorest-artstudio
-description: Render pictures, scenes and short loops that look hand-made from wool and yarn, in 2D and 3D, with pure Python code (no image model). Covers yarn embroidery and "famous painting redone in yarn" stitches, punch-needle loop pile, knitted fabric, needle felt, and 3D crochet (amigurumi) objects. Use when the user asks for a wool, yarn, knitted, crochet, embroidery, felt, punch-needle or 毛线/针织/钩针/刺绣/羊毛毡 look, wants an image converted to yarn, or wants a cozy wool diorama.
+description: Render pictures, scenes and short loops that look hand-made from wool and yarn, in 2D and 3D, with pure Python code (no image model). Also restyles any picture as a dithered tracking-HUD plate or a retro pixel RPG screen. Covers yarn embroidery and "famous painting redone in yarn" stitches, punch-needle loop pile, knitted fabric, needle felt, and 3D crochet (amigurumi) objects. Use when the user asks for a wool, yarn, knitted, crochet, embroidery, felt, punch-needle or 毛线/针织/钩针/刺绣/羊毛毡 look, wants an image converted to yarn, or wants a cozy wool diorama.
 ---
 
 # Gorest Art Studio: wool and yarn pictures, rendered by code
@@ -40,6 +40,21 @@ into the working folder, keep its structure, and change shapes, colours and text
 
 2D and 3D mix freely: every renderer returns a sprite `(rgba, origin)` that goes into one
 `Scene` with shadows and depth of field. Run a demo first if unsure what a look is.
+
+## Two picture filters (not yarn)
+
+These restyle an existing picture; they do not draw the subject. Say so if the user asks whether it was "drawn by code": only the overlay is.
+Use them when the user asks for a dithered / halftone / tracking-HUD / blueprint look, or a retro pixel-art RPG screen.
+
+- `python scripts/dither_hud.py out.png|out.mp4 [1 to 3 images] [--theme blue|amber|mint|rose] [--cell 5] [--black 0.34] [--edges 0.5] [--names A,B,C]`
+  One image is spread across the whole frame (best for a single subject); three images fill the three panels. Pale subject on a pale ground:
+  lower `--black` and add `--edges`. Subject lost in noise: raise `--black`. No image: a built-in sky scene.
+- `python scripts/pixel_rpg.py out.png|out.mp4 image [--palette crypt|frost|ember|moss] [--title ...] [--log "line|line"] [--focus-y 0..1]`
+  `--focus-y` picks which part of a tall picture shows. Write the title and log lines to suit the picture. Interface, names and numbers are
+  invented; never copy an existing game's interface, characters or logo.
+
+Check the still before delivering: is the subject recognisable? If not, adjust `--black`, `--edges`, `--cell` or the crop. The output keeps the
+rights of the input picture, so prefer the user's own or public-domain images and mention it when they supply someone else's artwork.
 
 ## The four renderers
 
